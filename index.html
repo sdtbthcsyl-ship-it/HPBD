@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi Ýn Yêu Của Anh ❤️</title>
+    <style>
+        /* Định nghĩa phông chữ từ Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Quicksand:wght@400;600&display=swap');
+
+        :root {
+            --rose-gold: #e0bfb8;
+            --deep-gold: #b08d79;
+            --cream: #fffaf0;
+            --text-dark: #3e2723;
+            --bg-dark: #121212; 
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--bg-dark);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden; /* Mặc định khóa cuộn trang */
+            position: relative;
+            perspective: 1000px; 
+            transition: align-items 0.5s ease;
+        }
+
+        /* Khi kích hoạt timeline, cho phép cuộn trang từ trên xuống */
+        body.timeline-mode {
+            align-items: flex-start;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        /* Khóa cuộn khi ở trang kết thúc để hiện Album cố định */
+        body.final-page-mode {
+            overflow: hidden;
+            height: 100vh;
+            align-items: center;
+        }
+
+        /* Mẹo ép trình duyệt tải font chữ nghệ thuật để không bị lỗi đè chữ */
+        #font-loader {
+            font-family: 'Dancing Script', cursive;
+            position: absolute;
+            visibility: hidden;
+        }
+
+        /* --- HIỆU ỨNG MƯA CHỮ LÃNG MẠN --- */
+        #text-rain {
+            position: fixed; /* Chuyển thành fixed để mưa không bị trôi khi cuộn trang */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0; 
+            pointer-events: none;
+            opacity: 0.35; 
+        }
+
+        /* --- HIỆU ỨNG BOKEH VÀ BỤI SAO NỀN --- */
+        #bokeh-container, #sparkles-container {
+            position: fixed; /* Chuyển thành fixed */
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        
+        #bokeh-container { z-index: 1; }
+        #sparkles-container { z-index: 2; }
+
+        .bokeh {
+            position: absolute;
+            background: radial-gradient(circle, rgba(224, 191, 184, 0.4) 0%, rgba(224, 191, 184, 0) 70%);
+            border-radius: 50%;
+            animation: moveBokeh linear infinite;
+        }
+
+        @keyframes moveBokeh {
+            from { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            to { transform: translateY(-100px) scale(1.5); opacity: 0; }
+        }
+
+        .sparkle {
+            position: absolute;
+            bottom: -50px;
+            font-size: 10px; 
+            animation: floatUp 6s linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg) scale(1.5); opacity: 0; }
+        }
+
+        /* --- GIAO DIỆN MỞ ĐẦU: BỨC THƯ TÌNH --- */
+        #envelope-wrapper {
+            position: absolute;
+            z-index: 100;
+            transition: transform 1.5s ease-in-out, opacity 1s ease-in-out;
+            cursor: pointer;
+        }
+
+        #envelope {
+            width: 300px;
+            height: 200px;
+            background-color: #d7ccc8; 
+            border-radius: 5px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #envelope::after { 
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 0; height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #a1887f; 
+            transform-origin: top;
+            transition: transform 1s ease;
+        }
+
+        #envelope-text {
+            color: var(--text-dark);
+            font-family: 'Great Vibes', cursive;
+            font-size: 28px;
+            z-index: 2;
+        }
+
+        #seal { 
+            position: absolute;
+            bottom: 30px;
+            width: 50px;
+            height: 50px;
+            background-color: var(--deep-gold);
+            border-radius: 50%;
+            border: 3px solid #6d4c41;
+            z-index: 3;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 20px;
+            animation: pulseSeal 1.5s infinite;
+        }
+
+        @keyframes pulseSeal {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(176, 141, 121, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(176, 141, 121, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(176, 141, 121, 0); }
+        }
+
+        .envelope-opened #envelope::after { transform: rotateX(160deg); }
+        .envelope-opened #envelope-wrapper { transform: translateY(-100vh) rotate(10deg); opacity: 0; pointer-events: none; }
+
+        /* --- HỘP KÝ ỨC MA THUẬT (Nội dung chính ban đầu) --- */
+        #magic-box {
+            background-color: var(--cream);
+            border-radius: 15px;
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+            z-index: 10;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            border: 2px solid var(--rose-gold); 
+            
+            opacity: 0; 
+            transform: scale(0.8);
+            transition: opacity 1s ease 1.2s, transform 1s ease 1.2s; 
+            pointer-events: none; 
+            position: absolute; /* Đặt tuyệt đối để dễ ẩn đi khi hiện timeline */
+        }
+
+        .box-active #magic-box {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        /* Ẩn hộp ma thuật khi chuyển sang chế độ timeline hoặc trang kết */
+        .timeline-mode #magic-box, .final-page-mode #magic-box {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .photo-container {
+            width: 100%;
+            margin-bottom: 30px;
+            display: flex; justify-content: center;
+        }
+
+        .photo-frame {
+            width: 220px; height: 220px;
+            border: 5px solid white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            background-color: white;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .photo-frame::after { 
+            content: '';
+            position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent 0%, rgba(255,255,255,0.8) 50%, transparent 100%);
+            transform: rotate(30deg);
+            animation: shimmer 4s infinite;
+        }
+
+        @keyframes shimmer { 100% { transform: rotate(30deg) translate(100%, 100%); } }
+
+        .photo-frame img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: opacity 0.5s ease;
+        }
+
+        .hidden-content { opacity: 0 !important; transform: translateY(15px) !important; }
+
+        #story-title {
+            font-family: 'Playfair Display', serif;
+            color: #5d4037;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid var(--rose-gold);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        #story-text {
+            font-family: 'Quicksand', serif;
+            color: var(--text-dark);
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            min-height: 100px;
+            padding: 0 10px;
+        }
+
+        .btn-magic {
+            background-color: transparent;
+            border: 2px solid var(--deep-gold);
+            color: var(--deep-gold);
+            padding: 12px 35px;
+            border-radius: 5px;
+            font-size: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Quicksand', sans-serif;
+            position: relative; overflow: hidden;
+        }
+
+        .btn-magic:hover {
+            background-color: var(--deep-gold);
+            color: white;
+            box-shadow: 0 5px 15px rgba(176, 141, 121, 0.4);
+        }
+
+        /* --- DẢI RUY BĂNG KÝ ỨC (TIMELINE) --- */
+        #timeline-section {
+            width: 100%;
+            padding: 80px 0;
+            z-index: 5;
+            position: relative;
+            display: none; 
+        }
+
+        .timeline-mode #timeline-section {
+            display: block; 
+            animation: fadeInTimeline 1.5s ease forwards;
+        }
+
+        .final-page-mode #timeline-section {
+            display: none; /* Ẩn timeline khi chuyển sang trang kết */
+        }
+
+        @keyframes fadeInTimeline {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #timeline-title {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            color: var(--rose-gold);
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 60px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            position: relative;
+        }
+
+        #timeline-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px; left: 50%;
+            transform: translateX(-50%);
+            width: 100px; height: 2px;
+            background-color: var(--deep-gold);
+        }
+
+        .timeline-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .timeline-container::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background-color: var(--deep-gold);
+            top: 0; bottom: 0; left: 50%;
+            margin-left: -1px;
+            z-index: 1;
+        }
+
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            z-index: 2;
+            opacity: 0; 
+            transition: all 1s ease-out;
+        }
+
+        .timeline-item.item-left { left: 0; transform: translateX(-100px); }
+        .timeline-item.item-right { left: 50%; transform: translateX(100px); }
+        .timeline-item.in-view { opacity: 1; transform: translateX(0); }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px; height: 20px;
+            right: -10px; 
+            background-color: var(--cream);
+            border: 4px solid var(--deep-gold);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 3;
+            box-shadow: 0 0 10px rgba(224, 191, 184, 0.5);
+        }
+
+        .timeline-item.item-right::after { left: -10px; }
+
+        .polaroid-timeline {
+            background-color: white;
+            padding: 15px;
+            padding-bottom: 30px; 
+            border-radius: 5px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            text-align: center;
+            position: relative;
+        }
+
+        .polaroid-timeline::before {
+            content: '';
+            position: absolute; top: -10px; left: 50%;
+            transform: translateX(-50%);
+            width: 40px; height: 10px;
+            background-color: var(--deep-gold);
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 4;
+        }
+
+        .polaroid-timeline img {
+            width: 100%;
+            aspect-ratio: 1 / 1; 
+            object-fit: cover;
+            border-radius: 3px;
+            margin-bottom: 15px;
+        }
+
+        .year-label {
+            font-family: 'Playfair Display', serif;
+            color: #5d4037;
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .milestone-text {
+            font-family: 'Quicksand', serif;
+            color: var(--text-dark);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* --- TRANG CUỐI: ALBUM THIẾT KẾ (GALLERY GRID) --- */
+        #final-page {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 60;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, #2c1a24 0%, #121212 100%);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .final-page-mode #final-page {
+            display: flex;
+            animation: fadeInFinal 1.5s ease-in-out;
+        }
+
+        @keyframes fadeInFinal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        #final-blessing-title {
+            font-family: 'Great Vibes', cursive;
+            color: var(--rose-gold);
+            font-size: 50px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(224, 191, 184, 0.5);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 600px;
+            width: 100%;
+            margin-bottom: 40px;
+        }
+
+        .gallery-card {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            transform: rotate(var(--rotation));
+            transition: transform 0.4s ease, z-index 0s;
+        }
+
+        .gallery-card:hover {
+            transform: rotate(0deg) scale(1.1);
+            z-index: 100;
+        }
+
+        .gallery-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        #final-note {
+            font-family: 'Quicksand', sans-serif;
+            color: white;
+            font-size: 18px;
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="font-loader">Ýn Yêu</div>
+
+    <canvas id="text-rain"></canvas>
+
+    <div id="bokeh-container"></div>
+    <div id="sparkles-container"></div>
+
+    <div id="envelope-wrapper">
+        <div id="envelope">
+            <div id="envelope-text">Đôi Lời Gửi Em Bé Yêu ❤️</div>
+            <div id="seal">❤️</div>
+        </div>
+    </div>
+
+    <div id="magic-box">
+        <div class="photo-container">
+            <div class="photo-frame" id="photo-frame">
+                <img id="story-img" src="sn_0.jpg" alt="Memory" onerror="this.src='https://via.placeholder.com/220/e0bfb8/ffffff?text=Tuoi+Moi+Ruc+Ro'">
+            </div>
+        </div>
+        
+        <h1 id="story-title">Tuổi Mới Rực Rỡ</h1>
+        <p id="story-text">Chào tuổi mới người yêu của anh! Chúc bé luôn giữ được nụ cười và sự mạnh mẽ nhé, hậu phương vững chắc của anh ❤️</p>
+        
+        <button class="btn-magic" id="next-btn">Tiếp tục cuộc hành trình ✨</button>
+        
+        <audio id="bgMusic" loop>
+            <source src="nhac_sinh_nhat_lang_man.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <section id="timeline-section">
+        <h1 id="timeline-title">Hành Trình Tình Yêu</h1>
+        
+        <div class="timeline-container">
+            <div class="timeline-item item-left">
+                <div class="polaroid-timeline">
+                    <img src="sn_1.jpg" onerror="this.src='https://via.placeholder.com/250/fffaf0/3e2723?text=Anh+1'">
+                    <div class="year-label">❤️</div>
+                    <p class="milestone-text">Chúc em mãi xinh đẹp, giỏi giang.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-right">
+                <div class="polaroid-timeline">
+                    <img src="sn_2.jpg" onerror="this.src='https://via.placeholder.com/250/fffaf0/3e2723?text=Anh+2'">
+                    <div class="year-label">❤️</div>
+                    <p class="milestone-text">Ăn no ngủ kĩ, chăm học chăm làm.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-left">
+                <div class="polaroid-timeline">
+                    <img src="sn_3.jpg" onerror="this.src='https://via.placeholder.com/250/fffaf0/3e2723?text=Anh+3'">
+                    <div class="year-label">❤️</div>
+                    <p class="milestone-text">Mong những điều tốt đẹp nhất sẽ đến với em.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-right">
+                <div class="polaroid-timeline">
+                    <img src="sn_4.jpg" onerror="this.src='https://via.placeholder.com/250/fffaf0/3e2723?text=Anh+4'">
+                    <div class="year-label">❤️</div>
+                    <p class="milestone-text">Chúc em có tất cả trừ vất vả mệt mỏi.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-left">
+                <div class="polaroid-timeline">
+                    <img src="sn_5.jpg" onerror="this.src='https://via.placeholder.com/250/fffaf0/3e2723?text=Anh+5'">
+                    <div class="year-label">❤️</div>
+                    <p class="milestone-text">Cảm ơn em đã đến bên và ở lại với anh.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-right">
+                <div class="polaroid-timeline">
+                    <img src="sn_6.jpg" onerror="this.src='https://via.placeholder.com/250/fffaf0/3e2723?text=Anh+6'">
+                    <div class="year-label">❤️</div>
+                    <p class="milestone-text">Mong đôi ta cùng nhau cố gắng hơn, hạnh phúc hơn nữa.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-left">
+                <div class="polaroid-timeline">
+                    <img src="sn_7.jpg" onerror="this.src='https://via.placeholder.com/250/fffaf0/3e2723?text=Anh+7'">
+                    <div class="year-label">❤️</div>
+                    <p class="milestone-text">Vẫn luôn bên nhau nhưng không để giận dỗi nhau :3.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-right">
+                <div class="polaroid-timeline">
+                    <img src="sn_8.jpg" onerror="this.src='https://via.placeholder.com/250/fffaf0/3e2723?text=Anh+8'">
+                    <div class="year-label">❤️</div>
+                    <p class="milestone-text">Và hành trình của chúng ta vẫn sẽ tiếp tục, yêu bé hấp mãi mãi! ❤️</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; padding: 100px 0;">
+            <button class="btn-magic" id="btn-to-final" style="border-radius: 50px; box-shadow: 0 0 20px rgba(224,191,184,0.5);">
+                Mở món quà cuối cùng 🎁
+            </button>
+        </div>
+    </section>
+
+    <section id="final-page">
+        <h1 id="final-blessing-title">Yêu bé iu của anh nhất trên đờiiii! ❤️</h1>
+        
+        <div class="gallery-grid">
+            <div class="gallery-card" style="--rotation: -5deg;">
+                <img src="design_1.jpg" onerror="this.src='https://via.placeholder.com/300x400/e0bfb8/ffffff?text=Design+1'">
+            </div>
+            <div class="gallery-card" style="--rotation: 3deg;">
+                <img src="design_2.jpg" onerror="this.src='https://via.placeholder.com/300x400/b08d79/ffffff?text=Design+2'">
+            </div>
+            <div class="gallery-card" style="--rotation: -3deg;">
+                <img src="design_3.jpg" onerror="this.src='https://via.placeholder.com/300x400/fffaf0/3e2723?text=Design+3'">
+            </div>
+            <div class="gallery-card" style="--rotation: 5deg;">
+                <img src="design_4.jpg" onerror="this.src='https://via.placeholder.com/300x400/121212/e0bfb8?text=Design+4'">
+            </div>
+        </div>
+
+        <p id="final-note">"Tặng em một vài khoảnh khắc của chúng mình hihi..."</p>
+    </section>
+
+    <script>
+        // --- 1. SCRIPT MƯA CHỮ LÃNG MẠN ---
+        const canvas = document.getElementById('text-rain');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const wordsArray = ["Ýn", "Hấp", "Hihiiiii", "❤️", "✨"];
+        const fallingWords = [];
+        const numberOfWords = 20;
+
+        class FallingWord {
+            constructor() { this.reset(true); }
+            reset(randomY = false) {
+                this.text = wordsArray[Math.floor(Math.random() * wordsArray.length)];
+                this.x = Math.random() * canvas.width;
+                this.y = randomY ? Math.random() * canvas.height : -50;
+                this.speed = Math.random() * 0.7 + 0.3; 
+                this.fontSize = Math.random() * 15 + 30; 
+                this.opacity = Math.random() * 0.4 + 0.4; 
+            }
+            update() {
+                this.y += this.speed;
+                if (this.y > Math.max(canvas.height, document.body.scrollHeight) + 50) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(224, 191, 184, ${this.opacity})`;
+                ctx.font = `${this.fontSize}px 'Great Vibes', cursive`;
+                ctx.fillText(this.text, this.x, this.y);
+            }
+        }
+
+        for (let i = 0; i < numberOfWords; i++) {
+            fallingWords.push(new FallingWord());
+        }
+
+        function animateRain() {
+            ctx.clearRect(0, 0, canvas.width, Math.max(canvas.height, document.body.scrollHeight)); 
+            fallingWords.forEach(word => {
+                word.update();
+                word.draw();
+            });
+            requestAnimationFrame(animateRain);
+        }
+        
+        document.fonts.ready.then(function () {
+            animateRain();
+        });
+
+        // --- CÁC HIỆU ỨNG NỀN ---
+        function createBokeh() {
+            const container = document.getElementById('bokeh-container');
+            for (let i = 0; i < 20; i++) {
+                const bokeh = document.createElement('div'); bokeh.classList.add('bokeh');
+                bokeh.style.width = Math.random() * 80 + 20 + 'px'; bokeh.style.height = bokeh.style.width;
+                bokeh.style.left = Math.random() * 100 + 'vw'; bokeh.style.top = Math.random() * 100 + 'vh';
+                bokeh.style.animationDuration = Math.random() * 10 + 5 + 's'; bokeh.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(bokeh);
+            }
+        }
+        createBokeh();
+
+        function createSparkle() {
+            const container = document.getElementById('sparkles-container');
+            const sparkle = document.createElement('div'); sparkle.classList.add('sparkle');
+            const elements = ['✨', '❤️', '🌟'];
+            sparkle.innerText = elements[Math.floor(Math.random() * elements.length)];
+            sparkle.style.color = Math.random() > 0.5 ? '#e0bfb8' : '#ffffaf'; 
+            sparkle.style.left = Math.random() * 100 + 'vw'; sparkle.style.animationDuration = Math.random() * 3 + 4 + 's';
+            container.appendChild(sparkle); setTimeout(() => { sparkle.remove(); }, 7000);
+        }
+        setInterval(createSparkle, 200);
+
+        // --- XỬ LÝ LOGIC CHUYỂN CẢNH ---
+        const envelopeWrapper = document.getElementById('envelope-wrapper');
+        const body = document.body;
+        const nextBtn = document.getElementById('next-btn');
+        const audio = document.getElementById('bgMusic');
+
+        const story = [
+            {}, 
+            { title: "Điều Bất Ngờ ✨", text: "Hôm nay, anh muốn gửi tặng em một món quà đặc biệt.", btn: "Khám phá ngay nha bé 📜", img: "sn_2.jpg" }
+        ];
+
+        let currentStep = 0;
+
+        envelopeWrapper.addEventListener('click', () => {
+            body.classList.add('envelope-opened'); 
+            setTimeout(() => {
+                body.classList.add('box-active');
+                audio.play().catch(e => console.log("Web chặn nhạc tự động"));
+            }, 500); 
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentStep++;
+            if (currentStep >= story.length) {
+                body.classList.add('timeline-mode');
+                canvas.height = document.body.scrollHeight;
+                setTimeout(checkInView, 100);
+                return;
+            }
+            updateContent(story[currentStep].title, story[currentStep].text, story[currentStep].btn, story[currentStep].img);
+        });
+
+        function updateContent(title, text, btn, img) {
+            const photoFrame = document.getElementById('photo-frame');
+            const titleEl = document.getElementById('story-title');
+            const textEl = document.getElementById('story-text');
+            const imgEl = document.getElementById('story-img');
+            
+            photoFrame.classList.add('hidden-content');
+            titleEl.classList.add('hidden-content');
+            textEl.classList.add('hidden-content');
+            nextBtn.classList.add('hidden-content');
+            
+            setTimeout(() => {
+                imgEl.src = img;
+                titleEl.innerText = title;
+                textEl.innerText = text;
+                nextBtn.innerText = btn;
+                
+                photoFrame.classList.remove('hidden-content');
+                titleEl.classList.remove('hidden-content');
+                textEl.classList.remove('hidden-content');
+                nextBtn.classList.remove('hidden-content');
+            }, 500); 
+        }
+
+        // --- HIỆU ỨNG TIMELINE ---
+        function checkInView() {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            const triggerBottom = window.innerHeight / 5 * 4; 
+            timelineItems.forEach(item => {
+                if(item.getBoundingClientRect().top < triggerBottom) {
+                    item.classList.add('in-view');
+                }
+            });
+            if(canvas.height < document.body.scrollHeight) {
+                 canvas.height = document.body.scrollHeight;
+            }
+        }
+        window.addEventListener('scroll', checkInView);
+
+        // --- LOGIC CHUYỂN SANG TRANG ALBUM KẾT THÚC ---
+        document.getElementById('btn-to-final').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            body.classList.remove('timeline-mode');
+            body.classList.add('final-page-mode');
+            // Reset chiều cao canvas về màn hình đơn
+            canvas.height = window.innerHeight;
+        });
+
+    </script>
+</body>
+</html>
